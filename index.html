@@ -1,15 +1,118 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0A0E27" />
-<meta name="description" content="FORMULA — Informatika & Multimedia SMAN 1 Mojosari. Driven by Innovation." />
-<title>FORMULA — Informatika & Multimedia SMAN 1 Mojosari</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231A73E8'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial,sans-serif' font-weight='900' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0E27" />
+  <meta name="description" content="FORMULA — Informatika & Multimedia SMAN 1 Mojosari. Driven by Innovation." />
+  <meta name="keywords" content="FORMULA, Informatika, Multimedia, SMAN 1 Mojosari, Ekstrakurikuler, Teknologi, Desain" />
+  <meta name="author" content="FORMULA SMAN 1 Mojosari" />
+  <meta name="robots" content="index, follow" />
+  <title>FORMULA — Informatika & Multimedia SMAN 1 Mojosari</title>
+
+  <!-- ============================================
+       FAVICON & ICONS (logo "F" biru #1A73E8)
+       ============================================ -->
+  <!-- SVG favicon (modern browsers, tampil tajam di semua ukuran) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231A73E8'/%3E%3Ctext x='50' y='68' font-yg. h h gvk8gkkkygvv6. v gv6gggysize='52' font-family='Arial,sans-serif' font-weight='900' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fallback ICO / PNG untuk browser lama & tab search -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+
+  <!-- Apple Touch Icon (iOS home screen) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png" />
+
+  <!-- Android / PWA icons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png" />
+
+  <!-- Mask icon (Safari pinned tab) -->
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#1A73E8" />
+
+  <!-- MS Tile -->
+  <meta name="msapplication-TileColor" content="#1A73E8" />
+  <meta name="msapplication-TileImage" content="/mstile-150x150.png" />
+  <meta name="msapplication-config" content="/browserconfig.xml" />
+
+  <!-- ============================================
+       PWA MANIFEST (inline data URI — icon tambahan saat search)
+       ============================================ -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <!-- ============================================
+       OPEN GRAPH (WhatsApp, Facebook, LinkedIn, Telegram)
+       ================================! Bu============ -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FORMULA SMAN 1 Mojosari" />
+  <meta property="og:title" content="FORMULA — Informatika & Multimedia SMAN 1 Mojosari" />
+  <meta property="og:description" content="Driven by Innovation. Wadah kreatif siswa SMAN 1 Mojosari di bidang Informatika & Multimedia." />
+  <meta property="og:url" content="https://formula.sman1mojosari.my.id/" />
+  <meta property="og:image" content="https://formula.sman1mojosari.my.id/formula.png" />
+  <meta property="og:image:secure_url" content="https://formula.sman1mojosari.my.id/formula.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo FORMULA — Informatika & Multimedia SMAN 1 Mojosari" />
+  <meta property="og:locale" content="id_ID" />
+
+  <!-- ============================================
+       TWITTER / X CARD
+       ============================================ -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FORMULA — Informatika & Multimedia SMAN 1 Mojosari" />
+  <meta name="twitter:description" content="Driven by Innovation. Wadah kreatif siswa SMAN 1 Mojosari di bidang Informatika & Multimedia." />
+  <meta name="twitter:image" content="https://formula.sman1mojosari.sch.id/og-image.png" />
+  <meta name="twitter:image:alt" content="Logo FORMULA — Informatika & Multimedia SMAN 1 Mojosari" />
+  <meta name="twitter:site" content="@formula_sman1" />
+  <meta name="twitter:creator" content="@formula_sman1" />
+
+  <!-- ============================================
+       WHATSAPP / TELEGRAM LINK PREVIEW (extra)
+       ============================================ -->
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta itemprop="name" content="FORMULA — Informatika & Multimedia SMAN 1 Mojosari" />
+  <meta itemprop="description" content="Driven by Innovation. Wadah kreatif siswa SMAN 1 Mojosari di bidang Informatika & Multimedia." />
+  <meta itemprop="image" content="https://formula.sman1mojosari.sch.id/og-image.png" />
+
+  <!-- ============================================
+       FONTS
+       ============================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ============================================
+       JSON-LD STRUCTURED DATA (Google Search Rich Result)
+       ============================================ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "FORMULA SMAN 1 Mojosari",
+    "alternateName": "FORMULA",
+    "url": "https://formula.sman1mojosari.sch.id/",
+    "logo": "https://formula.sman1mojosari.sch.id/logo-512.png",
+    "description": "Informatika & Multimedia SMAN 1 Mojosari. Driven by Innovation.",
+    "slogan": "Driven by Innovation",
+    "foundingDate": "2020",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Mojosari",
+      "addressRegion": "Jawa Timur",
+      "addressCountry": "ID"
+    },
+    "sameAs": [
+      "https://www.instagram.com/formula.sman1mojosari",
+      "https://www.youtube.com/@formula.sman1mojosari",
+      "https://www.tiktok.com/@formula.sman1mojosari"
+    ]
+  }
+  </script>
 
 <style>
 /* ============ TOKENS ============ */
