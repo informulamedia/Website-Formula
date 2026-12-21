@@ -1,5 +1,5 @@
 /* ============================================================
-   AI CHAT WIDGET — single file JS
+   AI CHAT WIDGET — single file JS (SVG icon version)
    Include: <script src="ai-chat.js"></script>
    ============================================================ */
 (function () {
@@ -7,41 +7,116 @@
 
   // ================== KONFIGURASI ==================
   const CONFIG = {
-    // Ganti dengan endpoint aksita.ai kamu
     apiUrl: 'https://api.aksita.ai/v1/chat/completions',
-    apiKey: 'ISI_API_KEY_AKSITA_KAMU', // kalau perlu
-    model: 'aksita-default',           // sesuaikan
+    apiKey: 'ISI_API_KEY_AKSITA_KAMU',
+    model: 'aksita-default',
     systemPrompt: 'Kamu adalah asisten AI yang ramah dan membantu.',
     botName: 'Asisten AI',
     botSubtitle: 'Online',
     placeholder: 'Tulis pesan...',
     accent: '#6366f1',
     accent2: '#8b5cf6',
+    // Kalau mau pakai gambar robot sendiri (transparan PNG/SVG),
+    // isi URL-nya di sini. Kalau dikosongkan, pakai SVG bawaan.
+    robotImageUrl: '',
+  };
+
+  // ================== SVG ICONS ==================
+  const ICONS = {
+    // Robot SVG (dipakai kalau robotImageUrl kosong)
+    robot: `
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <defs>
+          <linearGradient id="aiRobotGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${CONFIG.accent}"/>
+            <stop offset="100%" stop-color="${CONFIG.accent2}"/>
+          </linearGradient>
+        </defs>
+        <!-- antenna -->
+        <line x1="32" y1="6" x2="32" y2="14" stroke="url(#aiRobotGrad)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="32" cy="5" r="3" fill="url(#aiRobotGrad)"/>
+        <!-- head -->
+        <rect x="14" y="14" width="36" height="30" rx="9" fill="url(#aiRobotGrad)"/>
+        <!-- ears -->
+        <rect x="8" y="24" width="6" height="12" rx="3" fill="url(#aiRobotGrad)"/>
+        <rect x="50" y="24" width="6" height="12" rx="3" fill="url(#aiRobotGrad)"/>
+        <!-- eyes -->
+        <circle cx="24" cy="28" r="4" fill="#fff"/>
+        <circle cx="40" cy="28" r="4" fill="#fff"/>
+        <circle cx="24" cy="28" r="1.8" fill="#1f2937"/>
+        <circle cx="40" cy="28" r="1.8" fill="#1f2937"/>
+        <!-- mouth -->
+        <rect x="26" y="36" width="12" height="3" rx="1.5" fill="#fff" opacity=".9"/>
+        <!-- body -->
+        <rect x="20" y="46" width="24" height="12" rx="6" fill="url(#aiRobotGrad)" opacity=".85"/>
+        <circle cx="28" cy="52" r="1.6" fill="#fff"/>
+        <circle cx="32" cy="52" r="1.6" fill="#fff" opacity=".7"/>
+        <circle cx="36" cy="52" r="1.6" fill="#fff" opacity=".45"/>
+      </svg>
+    `,
+
+    // Robot kecil untuk avatar header
+    robotAvatar: `
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" width="22" height="22">
+        <line x1="32" y1="8" x2="32" y2="16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="32" cy="7" r="3" fill="#fff"/>
+        <rect x="14" y="16" width="36" height="30" rx="9" fill="#fff"/>
+        <circle cx="24" cy="30" r="3.5" fill="${CONFIG.accent}"/>
+        <circle cx="40" cy="30" r="3.5" fill="${CONFIG.accent}"/>
+        <rect x="26" y="38" width="12" height="3" rx="1.5" fill="${CONFIG.accent}"/>
+      </svg>
+    `,
+
+    // Ikon kirim (paper plane)
+    send: `
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" width="20" height="20">
+        <path d="M3.4 20.4l17.4-8.4a1 1 0 000-1.8L3.4 1.8a1 1 0 00-1.4 1.2l2.6 7.4 9.4 1.6-9.4 1.6-2.6 7.4a1 1 0 001.4 1.2z"
+              fill="#fff"/>
+      </svg>
+    `,
+
+    // Ikon tutup
+    close: `
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" width="20" height="20">
+        <path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `,
   };
 
   // ================== STATE ==================
-  let messages = [];      // riwayat chat untuk konteks
+  let messages = [];
   let isOpen = false;
   let isSending = false;
 
   // ================== INJECT CSS ==================
   const style = document.createElement('style');
   style.textContent = `
+    /* Tombol floating — transparan, tanpa lingkaran */
     #ai-fab {
       position: fixed; bottom: 24px; right: 24px;
-      width: 60px; height: 60px; border-radius: 50%;
-      border: none; cursor: pointer;
-      background: linear-gradient(135deg, ${CONFIG.accent}, ${CONFIG.accent2});
-      color: #fff; font-size: 26px;
+      width: 68px; height: 68px;
+      padding: 0; margin: 0;
+      border: none; outline: none;
+      background: transparent;
+      cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px rgba(99,102,241,.45);
-      transition: transform .2s ease, box-shadow .2s ease;
+      filter: drop-shadow(0 6px 14px rgba(99,102,241,.45));
+      transition: transform .2s ease, filter .2s ease;
       z-index: 9998;
     }
-    #ai-fab:hover { transform: scale(1.08); box-shadow: 0 10px 30px rgba(99,102,241,.6); }
+    #ai-fab:hover {
+      transform: scale(1.08) translateY(-2px);
+      filter: drop-shadow(0 10px 20px rgba(99,102,241,.6));
+    }
     #ai-fab:active { transform: scale(.95); }
     #ai-fab.hidden { display: none; }
+    #ai-fab svg, #ai-fab img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+    }
 
+    /* Panel chat */
     #ai-panel {
       position: fixed; bottom: 100px; right: 24px;
       width: 370px; height: 520px;
@@ -63,23 +138,26 @@
       display: flex; align-items: center; gap: 10px; flex-shrink: 0;
     }
     .ai-avatar {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: rgba(255,255,255,.25);
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,.22);
       display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
+      flex-shrink: 0;
     }
+    .ai-avatar svg { width: 22px; height: 22px; display: block; }
     .ai-header-info { flex: 1; }
     .ai-header-info h4 { margin: 0; font-size: 15px; font-weight: 600; }
     .ai-header-info span {
-      font-size: 11.5px; opacity: .85;
+      font-size: 11.5px; opacity: .88;
       display: flex; align-items: center; gap: 5px;
     }
     .ai-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
     .ai-close {
-      background: transparent; border: none; color: #fff;
-      font-size: 22px; cursor: pointer; line-height: 1; padding: 0 2px; opacity: .85;
+      background: transparent; border: none; cursor: pointer;
+      padding: 4px; display: flex; align-items: center; justify-content: center;
+      opacity: .85; border-radius: 6px;
+      transition: opacity .15s ease, background .15s ease;
     }
-    .ai-close:hover { opacity: 1; }
+    .ai-close:hover { opacity: 1; background: rgba(255,255,255,.15); }
 
     .ai-messages {
       flex: 1; overflow-y: auto; padding: 16px;
@@ -139,7 +217,7 @@
     #ai-send {
       width: 44px; height: 44px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, ${CONFIG.accent}, ${CONFIG.accent2});
-      color: #fff; font-size: 18px; cursor: pointer;
+      cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; transition: opacity .15s ease;
     }
@@ -152,7 +230,7 @@
         width: 100vw; height: 100vh; max-height: 100vh;
         border-radius: 0;
       }
-      #ai-fab { bottom: 16px; right: 16px; }
+      #ai-fab { bottom: 16px; right: 16px; width: 60px; height: 60px; }
     }
   `;
   document.head.appendChild(style);
@@ -160,24 +238,34 @@
   // ================== BUAT ELEMEN ==================
   const fab = document.createElement('button');
   fab.id = 'ai-fab';
-  fab.innerHTML = '💬';
   fab.title = 'Chat AI';
+  fab.setAttribute('aria-label', 'Buka chat AI');
+
+  // Kalau user set robotImageUrl -> pakai <img>, kalau tidak -> pakai SVG robot
+  if (CONFIG.robotImageUrl) {
+    const img = document.createElement('img');
+    img.src = CONFIG.robotImageUrl;
+    img.alt = 'AI';
+    fab.appendChild(img);
+  } else {
+    fab.innerHTML = ICONS.robot;
+  }
 
   const panel = document.createElement('div');
   panel.id = 'ai-panel';
   panel.innerHTML = `
     <div class="ai-header">
-      <div class="ai-avatar">🤖</div>
+      <div class="ai-avatar">${ICONS.robotAvatar}</div>
       <div class="ai-header-info">
         <h4>${CONFIG.botName}</h4>
         <span><span class="ai-status-dot"></span>${CONFIG.botSubtitle}</span>
       </div>
-      <button class="ai-close" title="Tutup">&times;</button>
+      <button class="ai-close" title="Tutup" aria-label="Tutup chat">${ICONS.close}</button>
     </div>
     <div class="ai-messages" id="ai-messages"></div>
     <div class="ai-input-area">
       <textarea id="ai-input" rows="1" placeholder="${CONFIG.placeholder}"></textarea>
-      <button id="ai-send" title="Kirim">➤</button>
+      <button id="ai-send" title="Kirim" aria-label="Kirim pesan">${ICONS.send}</button>
     </div>
   `;
 
@@ -258,7 +346,6 @@
   }
 
   // ================== PEMANGGILAN API ==================
-  // >>> SESUAIKAN dengan format request aksita.ai <<<
   async function callAPI(history) {
     const body = {
       model: CONFIG.model,
@@ -285,8 +372,6 @@
 
     const data = await res.json();
 
-    // Sesuaikan path ambil jawaban dengan respons aksita.ai
-    // Umumnya OpenAI-compatible: data.choices[0].message.content
     const content =
       data?.choices?.[0]?.message?.content ??
       data?.choices?.[0]?.text ??
@@ -312,7 +397,6 @@
     }
   });
 
-  // auto-resize textarea
   inputEl.addEventListener('input', () => {
     inputEl.style.height = 'auto';
     inputEl.style.height = Math.min(inputEl.scrollHeight, 90) + 'px';
