@@ -1,29 +1,42 @@
 /* ============================================================
-   AI CHAT WIDGET — single file JS (SVG icon version)
+   AI CHAT WIDGET — single file JS
    Include: <script src="ai-chat.js"></script>
+
+   Cara isi API Key (pilih salah satu, JANGAN hardcode di file ini):
+   1) Di HTML: <meta name="gemini-api-key" content="AQ....">
+   2) Sebelum script: <script>window.GEMINI_API_KEY="AQ...."</script>
+   3) Di console browser: localStorage.setItem('gemini_api_key','AQ....')
    ============================================================ */
 (function () {
   'use strict';
 
+  // ================== AMBIL API KEY ==================
+  function getApiKey() {
+    if (window.GEMINI_API_KEY) return window.GEMINI_API_KEY;
+    const meta = document.querySelector('meta[name="gemini-api-key"]');
+    if (meta && meta.content) return meta.content.trim();
+    try {
+      const ls = localStorage.getItem('gemini_api_key');
+      if (ls) return ls.trim();
+    } catch (e) {}
+    return '';
+  }
+
   // ================== KONFIGURASI ==================
   const CONFIG = {
-    apiUrl: 'https://api.aksita.ai/v1/chat/completions',
-    apiKey: 'ISI_API_KEY_AKSITA_KAMU',
-    model: 'aksita-default',
+    model: 'gemini-2.0-flash',
+    apiBase: 'https://generativelanguage.googleapis.com/v1beta/models',
     systemPrompt: 'Kamu adalah asisten AI yang ramah dan membantu.',
     botName: 'Asisten AI',
     botSubtitle: 'Online',
     placeholder: 'Tulis pesan...',
     accent: '#6366f1',
     accent2: '#8b5cf6',
-    // Kalau mau pakai gambar robot sendiri (transparan PNG/SVG),
-    // isi URL-nya di sini. Kalau dikosongkan, pakai SVG bawaan.
-    robotImageUrl: '',
+    robotImageUrl: '', // isi URL gambar robot transparan kalau mau
   };
 
   // ================== SVG ICONS ==================
   const ICONS = {
-    // Robot SVG (dipakai kalau robotImageUrl kosong)
     robot: `
       <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none">
         <defs>
@@ -32,30 +45,22 @@
             <stop offset="100%" stop-color="${CONFIG.accent2}"/>
           </linearGradient>
         </defs>
-        <!-- antenna -->
         <line x1="32" y1="6" x2="32" y2="14" stroke="url(#aiRobotGrad)" stroke-width="3" stroke-linecap="round"/>
         <circle cx="32" cy="5" r="3" fill="url(#aiRobotGrad)"/>
-        <!-- head -->
         <rect x="14" y="14" width="36" height="30" rx="9" fill="url(#aiRobotGrad)"/>
-        <!-- ears -->
         <rect x="8" y="24" width="6" height="12" rx="3" fill="url(#aiRobotGrad)"/>
         <rect x="50" y="24" width="6" height="12" rx="3" fill="url(#aiRobotGrad)"/>
-        <!-- eyes -->
         <circle cx="24" cy="28" r="4" fill="#fff"/>
         <circle cx="40" cy="28" r="4" fill="#fff"/>
         <circle cx="24" cy="28" r="1.8" fill="#1f2937"/>
         <circle cx="40" cy="28" r="1.8" fill="#1f2937"/>
-        <!-- mouth -->
         <rect x="26" y="36" width="12" height="3" rx="1.5" fill="#fff" opacity=".9"/>
-        <!-- body -->
         <rect x="20" y="46" width="24" height="12" rx="6" fill="url(#aiRobotGrad)" opacity=".85"/>
         <circle cx="28" cy="52" r="1.6" fill="#fff"/>
         <circle cx="32" cy="52" r="1.6" fill="#fff" opacity=".7"/>
         <circle cx="36" cy="52" r="1.6" fill="#fff" opacity=".45"/>
       </svg>
     `,
-
-    // Robot kecil untuk avatar header
     robotAvatar: `
       <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" width="22" height="22">
         <line x1="32" y1="8" x2="32" y2="16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
@@ -66,16 +71,11 @@
         <rect x="26" y="38" width="12" height="3" rx="1.5" fill="${CONFIG.accent}"/>
       </svg>
     `,
-
-    // Ikon kirim (paper plane)
     send: `
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" width="20" height="20">
-        <path d="M3.4 20.4l17.4-8.4a1 1 0 000-1.8L3.4 1.8a1 1 0 00-1.4 1.2l2.6 7.4 9.4 1.6-9.4 1.6-2.6 7.4a1 1 0 001.4 1.2z"
-              fill="#fff"/>
+        <path d="M3.4 20.4l17.4-8.4a1 1 0 000-1.8L3.4 1.8a1 1 0 00-1.4 1.2l2.6 7.4 9.4 1.6-9.4 1.6-2.6 7.4a1 1 0 001.4 1.2z" fill="#fff"/>
       </svg>
     `,
-
-    // Ikon tutup
     close: `
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" width="20" height="20">
         <path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
@@ -91,7 +91,6 @@
   // ================== INJECT CSS ==================
   const style = document.createElement('style');
   style.textContent = `
-    /* Tombol floating — transparan, tanpa lingkaran */
     #ai-fab {
       position: fixed; bottom: 24px; right: 24px;
       width: 68px; height: 68px;
@@ -116,7 +115,6 @@
       display: block;
     }
 
-    /* Panel chat */
     #ai-panel {
       position: fixed; bottom: 100px; right: 24px;
       width: 370px; height: 520px;
@@ -241,7 +239,6 @@
   fab.title = 'Chat AI';
   fab.setAttribute('aria-label', 'Buka chat AI');
 
-  // Kalau user set robotImageUrl -> pakai <img>, kalau tidak -> pakai SVG robot
   if (CONFIG.robotImageUrl) {
     const img = document.createElement('img');
     img.src = CONFIG.robotImageUrl;
@@ -345,49 +342,56 @@
     }
   }
 
-  // ================== PEMANGGILAN API ==================
+  // ================== PEMANGGILAN API (GEMINI + x-goog-api-key) ==================
   async function callAPI(history) {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      throw new Error('API Key belum diatur. Set window.GEMINI_API_KEY atau localStorage gemini_api_key.');
+    }
+
+    const contents = history.map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }],
+    }));
+
     const body = {
-      model: CONFIG.model,
-      messages: [
-        { role: 'system', content: CONFIG.systemPrompt },
-        ...history,
-      ],
-      stream: false,
+      contents,
+      systemInstruction: {
+        parts: [{ text: CONFIG.systemPrompt }],
+      },
+      generationConfig: {
+        temperature: 0.8,
+        maxOutputTokens: 2048,
+      },
     };
 
-    const headers = { 'Content-Type': 'application/json' };
-    if (CONFIG.apiKey) headers['Authorization'] = 'Bearer ' + CONFIG.apiKey;
+    const url = `${CONFIG.apiBase}/${CONFIG.model}:generateContent`;
 
-    const res = await fetch(CONFIG.apiUrl, {
+    const res = await fetch(url, {
       method: 'POST',
-      headers,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify(body),
     });
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      throw new Error(`HTTP ${res.status} ${errText.slice(0, 120)}`);
+      throw new Error(`HTTP ${res.status} ${errText.slice(0, 180)}`);
     }
 
     const data = await res.json();
-
     const content =
-      data?.choices?.[0]?.message?.content ??
-      data?.choices?.[0]?.text ??
-      data?.reply ??
-      data?.message ??
-      data?.data?.reply ??
-      '';
+      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ?? '';
 
-    if (!content) throw new Error('Respons API tidak berisi teks.');
+    if (!content) throw new Error('Respons Gemini kosong / diblokir.');
     return content;
   }
 
   // ================== EVENT ==================
   fab.addEventListener('click', openPanel);
   closeBtn.addEventListener('click', closePanel);
-
   sendBtn.addEventListener('click', sendMessage);
 
   inputEl.addEventListener('keydown', (e) => {
